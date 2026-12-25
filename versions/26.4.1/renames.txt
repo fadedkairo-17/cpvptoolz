@@ -1,0 +1,18 @@
+# The mouse position moved from the parameters into the graphics object
+(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) => (GuiGraphicsExtractor graphics, boolean hovered)
+(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) => (GuiGraphicsExtractor graphics)
+(graphics, mouseX, mouseY, partialTick) => (graphics)
+anchor.isOver(mouseX, mouseY, width) => anchor.isOver(graphics.mouseX(), graphics.mouseY(), width)
+dragging : elementAt(mouseX, mouseY) => dragging : elementAt(graphics.mouseX(), graphics.mouseY())
+hovered && mouseX >= boxX() => hovered && graphics.mouseX() >= boxX()
+drawHud(GuiGraphicsExtractor graphics, DeltaTracker delta) => drawHud(GuiGraphicsExtractor graphics)
+
+import net.minecraft.client.renderer.RenderPipelines; => import net.minecraft.client.gui.GuiPipeline;
+RenderPipelines.GUI_TEXTURED => GuiPipeline.TEXTURED
+
+# Submitting has its own context now
+LevelRenderContext => LevelSubmitContext
+
+# Interface sounds are always given as a registry entry, with pitch and volume
+forUI(SoundEvents.GENERIC_EXPLODE.value(), => forUI(SoundEvents.GENERIC_EXPLODE,
+forUI(SoundEvents.NOTE_BLOCK_PLING, 0.6F) => forUI(SoundEvents.NOTE_BLOCK_PLING, 0.6F, 0.25F)

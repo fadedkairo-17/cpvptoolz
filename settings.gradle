@@ -6,3 +6,12 @@ pluginManagement {
 	}
 }
 rootProject.name = 'cpvptoolz'
+
+// One subproject per Minecraft version. -Ponly=26.4 (or a comma-separated list) loads just those.
+def only = settings.providers.gradleProperty('only').orNull?.split(',')
+file('versions').listFiles().findAll { new File(it, 'gradle.properties').exists() }.sort { it.name }.each {
+	if (only == null || it.name in only) {
+		include it.name
+		project(":${it.name}").projectDir = it
+	}
+}

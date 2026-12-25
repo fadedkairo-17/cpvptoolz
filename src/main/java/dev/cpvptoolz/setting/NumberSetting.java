@@ -3,7 +3,6 @@ package dev.cpvptoolz.setting;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 
-import net.minecraft.util.Mth;
 
 /** A whole-number setting shown as a slider. Percentages are stored as 0-100 style integers. */
 public final class NumberSetting extends Setting<Integer> {
@@ -23,7 +22,7 @@ public final class NumberSetting extends Setting<Integer> {
 	@Override
 	public void set(Integer value) {
 		int snapped = min + Math.round((value - min) / (float) step) * step;
-		super.set(Mth.clamp(snapped, min, max));
+		super.set(Math.clamp(snapped, min, max));
 	}
 
 	/** The value as a multiplier, for percentage settings: 150 -> 1.5. */
@@ -36,7 +35,7 @@ public final class NumberSetting extends Setting<Integer> {
 	}
 
 	public void setFromSlider(float position) {
-		set(Math.round(min + Mth.clamp(position, 0.0F, 1.0F) * (max - min)));
+		set(Math.round(min + Math.clamp(position, 0.0F, 1.0F) * (max - min)));
 	}
 
 	public String display() {

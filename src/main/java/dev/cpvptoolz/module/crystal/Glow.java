@@ -160,7 +160,7 @@ public final class Glow extends Module {
 	/** The outline pass only runs when something claims to glow, and blocks can't do that on their own. */
 	public void extract(WorldExtractionContext context) {
 		if (isEnabled() && !visibleAnchors.isEmpty()) {
-			context.worldState().haveGlowingEntities = true;
+			OutlinePass.request(context);
 		}
 	}
 

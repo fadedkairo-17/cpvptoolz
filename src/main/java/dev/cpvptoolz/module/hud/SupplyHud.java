@@ -3,6 +3,7 @@ package dev.cpvptoolz.module.hud;
 import java.util.ArrayList;
 import java.util.List;
 
+import dev.cpvptoolz.gui.Icons;
 import dev.cpvptoolz.setting.BoolSetting;
 import dev.cpvptoolz.setting.EnumSetting;
 import dev.cpvptoolz.util.Inventories;
@@ -77,7 +78,7 @@ public final class SupplyHud extends HudModule {
 
 	private List<Supply> shown(boolean preview) {
 		if (preview && supplies.isEmpty()) {
-			return Kinds.ALL.stream().map(kind -> new Supply(new ItemStack(kind.item()), 64, false)).toList();
+			return Kinds.ALL.stream().map(kind -> new Supply(Icons.of(kind.item()), 64, false)).toList();
 		}
 
 		return supplies;

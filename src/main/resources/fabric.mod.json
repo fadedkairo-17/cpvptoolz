@@ -15,9 +15,9 @@
 	"mixins": ["cpvptoolz.mixins.json"],
 	"accessWidener": "cpvptoolz.accesswidener",
 	"depends": {
-		"fabricloader": ">=0.17.0",
-		"minecraft": "~1.21.11",
-		"java": ">=21",
+		"fabricloader": ">=${loader}",
+		"minecraft": "${minecraft}",
+		"java": ">=${java}",
 		"fabric-api": "*"
 	},
 	"suggests": {

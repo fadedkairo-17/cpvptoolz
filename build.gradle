@@ -1,82 +1,147 @@
+import java.util.regex.Matcher
+import java.util.regex.Pattern
+
 plugins {
-	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
 }
 
-version = "${project.mod_version}+mc${project.minecraft_version}"
-group = project.maven_group
-
-base { archivesName = project.archives_base_name }
-
-repositories {
-	maven {
-		name = 'Terraformers'
-		url = 'https://maven.terraformersmc.com/releases/'
-		content { includeGroup 'com.terraformersmc' }
+// Shared code lives in src/. A version's folder in versions/ holds only what differs there: files that replace the
+// shared one with the same path, and renames.txt for things the game merely renamed ("old => new" per line, applied
+// to every earlier layer's code). Later layers win, so 26.4 can build on what changed in 26.1.2.
+def readRenames = { File file ->
+	if (!file.exists()) return []
+	file.readLines('UTF-8').findAll { it.contains(' => ') && !it.startsWith('#') }.collect {
+		def (from, to) = it.split(' => ', 2)
+		def word = { String c -> Character.isJavaIdentifierPart(c as char) }
+		def pattern = (word(from[0]) ? '(?<![\\w$])' : '') + Pattern.quote(from) + (word(from[-1]) ? '(?![\\w$])' : '')
+		[Pattern.compile(pattern), Matcher.quoteReplacement(to.trim() == '-' ? '' : to)]
 	}
 }
 
-loom {
-	accessWidenerPath = file('src/main/resources/cpvptoolz.accesswidener')
-}
+subprojects {
+	// Minecraft is no longer obfuscated from 26.1 on, so those versions need no mappings and no remapping.
+	def obfuscated = minecraft_version.startsWith('1.')
+	apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
-fabricApi {
-	// In-game checks: ./gradlew runClientGameTest
-	configureTests {
-		createSourceSet = true
-		modId = 'cpvptoolz-test'
-		enableGameTests = false
-		enableClientGameTests = true
-		eula = true
+	version = "${mod_version}+mc${minecraft_version}"
+	group = maven_group
+	base { archivesName = archives_base_name }
+
+	repositories {
+		maven {
+			name = 'Terraformers'
+			url = 'https://maven.terraformersmc.com/releases/'
+			content { includeGroup 'com.terraformersmc' }
+		}
 	}
-}
 
-dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings loom.officialMojangMappings()
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
-	modLocalRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"
-	modGametestCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+	def layerNames = layers.split(',').findAll()
+	def layers = [rootProject.file('src')] + layerNames.collect { rootProject.file("versions/${it}/src") }
+	def renames = layerNames.collect { rootProject.file("versions/${it}/renames.txt") }
 
-	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	productionRuntimeMods fabricApi.module('fabric-client-gametest-api-v1', project.fabric_api_version)
-	productionRuntimeMods "com.terraformersmc:modmenu:${project.modmenu_version}"
-}
+	['main', 'gametest'].each { set ->
+		tasks.register("merge${set.capitalize()}", Sync) {
+			inputs.files renames
+			layers.eachWithIndex { layer, index ->
+				// A layer is written for its own version, so only what changed after it applies.
+				def later = renames.drop(index).collectMany(readRenames)
+				from(new File(layer, set)) {
+					filesMatching('**/*.java') {
+						filter { line -> later.inject(line) { text, rename -> rename[0].matcher(text).replaceAll(rename[1]) } }
+					}
+				}
+			}
+			filteringCharset = 'UTF-8'
+			into layout.buildDirectory.dir("merged/${set}")
+			duplicatesStrategy = DuplicatesStrategy.INCLUDE
+		}
+	}
 
-// The same in-game checks, but against the finished jar in a normal game: ./gradlew runReleaseGameTest
-tasks.register('gametestJar', Jar) {
-	from sourceSets.gametest.output
-	archiveClassifier = 'gametest-dev'
-	destinationDirectory = layout.buildDirectory.dir('devlibs')
-}
+	// Loom reads the access widener while it sets up, before any task has run.
+	def widener = layers.reverse().collect { new File(it, 'main/resources/cpvptoolz.accesswidener') }.find { it.exists() }
+	loom { accessWidenerPath = widener }
 
-tasks.register('remapGametestJar', net.fabricmc.loom.task.RemapJarTask) {
-	inputFile = tasks.named('gametestJar').flatMap { it.archiveFile }
-	classpath.from sourceSets.gametest.compileClasspath
-	archiveClassifier = 'gametest'
-	destinationDirectory = layout.buildDirectory.dir('devlibs')
-	addNestedDependencies = false
-}
+	fabricApi {
+		configureTests {
+			createSourceSet = true
+			modId = 'cpvptoolz-test'
+			enableGameTests = false
+			enableClientGameTests = true
+			eula = true
+		}
+	}
 
-tasks.register('runReleaseGameTest', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
-	mods.from tasks.named('remapGametestJar')
-	jvmArgs.add '-Dfabric.client.gametest'
-	runDir = layout.buildDirectory.dir('run/releaseGameTest')
-	useXVFB = false
-}
+	['main', 'gametest'].each { set ->
+		def merge = tasks.named("merge${set.capitalize()}")
+		sourceSets.named(set) {
+			java.srcDirs = [merge.map { new File(it.destinationDir, 'java') }]
+			resources.srcDirs = [merge.map { new File(it.destinationDir, 'resources') }]
+		}
+	}
 
-processResources {
-	inputs.property 'version', project.version
-	filesMatching('fabric.mod.json') { expand 'version': project.version }
-}
+	def mod = { String name -> obfuscated ? "mod${name.capitalize()}" : name }
 
-tasks.withType(JavaCompile).configureEach {
-	it.options.release = 21
-	it.options.encoding = 'UTF-8'
-}
+	dependencies {
+		minecraft "com.mojang:minecraft:${minecraft_version}"
+		if (obfuscated) mappings loom.officialMojangMappings()
+		add mod('implementation'), "net.fabricmc:fabric-loader:${loader_version}"
+		add mod('implementation'), "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+		add mod('compileOnly'), "com.terraformersmc:modmenu:${modmenu_version}"
+		add obfuscated ? 'modLocalRuntime' : 'localRuntime', "com.terraformersmc:modmenu:${modmenu_version}"
+		add obfuscated ? 'modGametestCompileOnly' : 'gametestCompileOnly', "com.terraformersmc:modmenu:${modmenu_version}"
 
-java {
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
+		productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+		productionRuntimeMods fabricApi.module('fabric-client-gametest-api-v1', fabric_api_version)
+		productionRuntimeMods "com.terraformersmc:modmenu:${modmenu_version}"
+	}
+
+	def props = [version: project.version, minecraft: minecraft_range, java: java_version, loader: min_loader_version]
+	tasks.named('processResources') {
+		inputs.properties props
+		filesMatching(['fabric.mod.json', '*.mixins.json']) { expand props }
+	}
+	tasks.named('processGametestResources') {
+		inputs.properties props
+		filesMatching('*.mixins.json') { expand props }
+	}
+
+	tasks.withType(JavaCompile).configureEach {
+		options.release = java_version as int
+		options.encoding = 'UTF-8'
+	}
+
+	// Every version's jar ends up in the same folder.
+	def jarTask = tasks.named(obfuscated ? 'remapJar' : 'jar') { destinationDirectory = rootProject.layout.buildDirectory.dir('libs') }
+
+	// The in-game checks, run against the finished jar in a normal game: ./gradlew :26.4:runReleaseGameTest
+	def testJar = tasks.register('gametestJar', Jar) {
+		from sourceSets.gametest.output
+		archiveClassifier = 'gametest-dev'
+		destinationDirectory = layout.buildDirectory.dir('devlibs')
+	}
+
+	if (obfuscated) {
+		testJar = tasks.register('remapGametestJar', net.fabricmc.loom.task.RemapJarTask) {
+			inputFile = tasks.named('gametestJar').flatMap { it.archiveFile }
+			classpath.from sourceSets.gametest.compileClasspath
+			archiveClassifier = 'gametest'
+			destinationDirectory = layout.buildDirectory.dir('devlibs')
+			addNestedDependencies = false
+		}
+	}
+
+	tasks.register('runReleaseGameTest', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+		mods.from testJar
+		jvmArgs.add '-Dfabric.client.gametest'
+		// Windows can't load a library from a very long path, which a run folder this deep easily is.
+		jvmArgs.add "-Dorg.lwjgl.system.SharedLibraryExtractPath=${System.getProperty('java.io.tmpdir')}${File.separator}cpvptoolz-${minecraft_version}"
+		runDir = layout.buildDirectory.dir('run/releaseGameTest')
+		// All versions download their assets into one shared folder.
+		mustRunAfter rootProject.subprojects.collect { "${it.path}:downloadAssets" }
+		useXVFB = false
+		// Settings saved by an earlier run would change what the checks see.
+		def savedSettings = layout.buildDirectory.file('run/releaseGameTest/config/cpvptoolz.json')
+		doFirst { savedSettings.get().asFile.delete() }
+	}
 }

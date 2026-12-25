@@ -6,7 +6,6 @@ import dev.cpvptoolz.setting.NumberSetting;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 
 /**
@@ -63,8 +62,8 @@ public abstract class HudModule extends Module {
 	}
 
 	public final void setAnchor(float x, float y) {
-		anchorX = Mth.clamp(x, 0.0F, 1.0F);
-		anchorY = Mth.clamp(y, 0.0F, 1.0F);
+		anchorX = Math.clamp(x, 0.0F, 1.0F);
+		anchorY = Math.clamp(y, 0.0F, 1.0F);
 	}
 
 	public final void resetPosition() {

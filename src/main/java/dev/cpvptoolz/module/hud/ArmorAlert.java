@@ -3,6 +3,7 @@ package dev.cpvptoolz.module.hud;
 import java.util.ArrayList;
 import java.util.List;
 
+import dev.cpvptoolz.gui.Icons;
 import dev.cpvptoolz.setting.NumberSetting;
 
 import net.minecraft.client.Minecraft;
@@ -53,7 +54,7 @@ public final class ArmorAlert extends HudModule {
 	}
 
 	private List<Piece> shown(boolean preview) {
-		return preview && low.isEmpty() ? List.of(new Piece(new ItemStack(Items.NETHERITE_CHESTPLATE), 12)) : low;
+		return preview && low.isEmpty() ? List.of(new Piece(Icons.of(Items.NETHERITE_CHESTPLATE), 12)) : low;
 	}
 
 	@Override

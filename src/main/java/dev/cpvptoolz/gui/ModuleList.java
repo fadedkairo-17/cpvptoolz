@@ -2,6 +2,8 @@ package dev.cpvptoolz.gui;
 
 import java.util.function.Consumer;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import dev.cpvptoolz.module.Category;
 import dev.cpvptoolz.module.Module;
 import dev.cpvptoolz.module.Modules;
@@ -109,7 +111,7 @@ final class ModuleList extends ObjectSelectionList<ModuleList.Row> {
 
 		private ModuleRow(Module module) {
 			this.module = module;
-			this.icon = new ItemStack(module.icon());
+			this.icon = Icons.of(module.icon());
 		}
 
 		private int boxX() {
@@ -137,7 +139,7 @@ final class ModuleList extends ObjectSelectionList<ModuleList.Row> {
 
 		@Override
 		public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-			if (event.button() == 1 || event.x() >= boxX()) {
+			if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT || event.x() >= boxX()) {
 				toggle();
 			}
 

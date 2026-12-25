@@ -1,0 +1,18 @@
+# The logo renderer no longer needs a buffer
+new AnchorBlastRenderer(context.bufferSource()) => new AnchorBlastRenderer()
+
+# Screens and the HUD each got their own object
+client.options.hideGui => client.gui.hud.isHidden()
+client.gui.setOverlayMessage( => client.gui.hud.setOverlayMessage(
+Minecraft.getInstance().gui.getChat() => Minecraft.getInstance().gui.hud.getChat()
+client.screen => client.gui.screen()
+client.setScreen( => client.gui.setScreen(
+minecraft.setScreen( => minecraft.gui.setScreen(
+
+gameRenderer.getMainCamera() => gameRenderer.mainCamera()
+
+# Hand rendering
+renderArmWithItem => submitArmWithItem
+
+# In-game tests
+world.getClientLevel() => world.getConnection()

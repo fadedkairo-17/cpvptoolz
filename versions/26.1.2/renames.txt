@@ -1,0 +1,38 @@
+# Fabric API
+net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper => net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
+KeyBindingHelper.registerKeyBinding( => KeyMappingHelper.registerKeyMapping(
+SpecialGuiElementRegistry => PictureInPictureRendererRegistry
+context.vertexConsumers() => context.bufferSource()
+net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents => net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
+net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext => net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
+net.fabricmc.fabric.api.client.rendering.v1.world.WorldExtractionContext => net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext
+WorldRenderEvents.BEFORE_ENTITIES => LevelRenderEvents.COLLECT_SUBMITS
+WorldRenderEvents => LevelRenderEvents
+WorldRenderContext => LevelRenderContext
+WorldExtractionContext => LevelExtractionContext
+context.worldState() => context.levelState()
+context.matrices() => context.poseStack()
+context.commandQueue() => context.submitNodeCollector()
+
+# Moved
+net.minecraft.client.renderer.state.CameraRenderState => net.minecraft.client.renderer.state.level.CameraRenderState
+Lnet/minecraft/client/renderer/state/CameraRenderState => Lnet/minecraft/client/renderer/state/level/CameraRenderState
+net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState => net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState
+
+# Screens and the HUD are described first and drawn later, and the methods are named for that
+void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) => void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick)
+super.render(graphics, mouseX => super.extractRenderState(graphics, mouseX
+widget.render(graphics, mouseX => widget.extractRenderState(graphics, mouseX
+renderBackground( => extractBackground(
+renderWidget( => extractWidgetRenderState(
+renderContent( => extractContent(
+GuiGraphics => GuiGraphicsExtractor
+graphics.drawCenteredString( => graphics.centeredText(
+graphics.drawString( => graphics.text(
+graphics.renderItem( => graphics.item(
+graphics.renderOutline( => graphics.outline(
+guiRenderState.submitPicturesInPictureState( => guiRenderState.addPicturesInPictureState(
+getChat().addMessage( => getChat().addClientSystemMessage(
+
+# In-game tests
+world.getClientWorld() => world.getClientLevel()

@@ -75,10 +75,14 @@ public final class ModuleScreen extends Screen {
 	}
 
 	@Override
-	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-		// Drawn first so flying debris passes behind the lists and never covers a setting.
+	public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+		super.renderBackground(graphics, mouseX, mouseY, partialTick);
+		// Part of the background, so flying debris passes behind the lists and never covers a setting.
 		anchor.render(graphics, font, width);
+	}
 
+	@Override
+	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
 		if (anchor.isOver(mouseX, mouseY, width)) {
 			graphics.requestCursor(CursorTypes.POINTING_HAND);
 		}

@@ -29,7 +29,7 @@ public final class ColorSetting extends Setting<Integer> {
 	}
 
 	public int argb(int alpha) {
-		return Mth.clamp(alpha, 0, 255) << 24 | get();
+		return Math.clamp(alpha, 0, 255) << 24 | get();
 	}
 
 	/** The colour found at a position (0-1) along the bar. */
@@ -38,7 +38,7 @@ public final class ColorSetting extends Setting<Integer> {
 			return 0xFFFFFF;
 		}
 
-		float hue = Mth.clamp((position - WHITE_SLICE) / (1.0F - WHITE_SLICE), 0.0F, 0.999F);
+		float hue = Math.clamp((position - WHITE_SLICE) / (1.0F - WHITE_SLICE), 0.0F, 0.999F);
 		return Mth.hsvToRgb(hue, 0.85F, 1.0F) & 0xFFFFFF;
 	}
 
@@ -48,7 +48,7 @@ public final class ColorSetting extends Setting<Integer> {
 	}
 
 	public void setFromSlider(float position) {
-		set(colorAt(Mth.clamp(position, 0.0F, 1.0F)));
+		set(colorAt(Math.clamp(position, 0.0F, 1.0F)));
 	}
 
 	@Override

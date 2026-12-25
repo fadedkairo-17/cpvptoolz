@@ -1,7 +1,6 @@
 package dev.cpvptoolz;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -20,8 +19,10 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -62,25 +63,27 @@ public final class CPvPToolz implements ClientModInitializer {
 		});
 		WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, outline) -> !Modules.CRYSTAL_SPOT.isShowing());
 
-		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("hud"), (graphics, delta) -> {
-			Minecraft client = Minecraft.getInstance();
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("hud"), CPvPToolz::drawHud);
+	}
 
-			if (client.player == null || client.options.hideGui) {
-				return;
-			}
+	private static void drawHud(GuiGraphics graphics, DeltaTracker delta) {
+		Minecraft client = Minecraft.getInstance();
 
-			for (Module module : Modules.ALL) {
-				if (module instanceof HudModule hud && hud.isEnabled()) {
-					hud.renderInGame(graphics, client);
-				}
+		if (client.player == null || client.options.hideGui) {
+			return;
+		}
+
+		for (Module module : Modules.ALL) {
+			if (module instanceof HudModule hud && hud.isEnabled()) {
+				hud.renderInGame(graphics, client);
 			}
-		});
+		}
 	}
 
 	private static void registerKeys() {
 		KeyMapping.Category category = KeyMapping.Category.register(id("main"));
 		menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-				"key.cpvptoolz.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category, 0));
+				"key.cpvptoolz.menu", InputConstants.Type.KEYSYM, InputConstants.KEY_RSHIFT, category, 0));
 
 		int order = 1;
 

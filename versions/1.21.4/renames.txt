@@ -1,0 +1,105 @@
+# Older names
+net.minecraft.resources.Identifier => net.minecraft.resources.ResourceLocation
+Identifier => ResourceLocation
+net.minecraft.util.Util => net.minecraft.Util
+net.minecraft.world.entity.projectile.arrow => net.minecraft.world.entity.projectile
+net.minecraft.client.model.object.crystal.EndCrystalModel => net.minecraft.client.model.EndCrystalModel
+AvatarRenderState => PlayerRenderState
+getMainCamera().position() => getMainCamera().getPosition()
+player.getGameProfile().name() => player.getGameProfile().getName()
+
+# Keys: categories are plain strings, and keys sort by name instead of a number
+KeyMapping.Category category = KeyMapping.Category.register(id("main")); => String category = "key.category.cpvptoolz.main";
+InputConstants.KEY_RSHIFT, category, 0)); => InputConstants.KEY_RSHIFT, category));
+int order = 1; => -
+category, order++))); => category)));
+
+# Fabric API
+import net.fabricmc.fabric.api.client.rendering.v1.SpecialGuiElementRegistry; => -
+import dev.cpvptoolz.gui.AnchorBlastRenderer; => -
+SpecialGuiElementRegistry.register(context -> new AnchorBlastRenderer(context.vertexConsumers())); => -
+net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry => net.fabricmc.fabric.api.client.rendering.v1.HudLayerRegistrationCallback
+net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements => net.fabricmc.fabric.api.client.rendering.v1.IdentifiedLayer
+HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("hud"), CPvPToolz::drawHud); => HudLayerRegistrationCallback.EVENT.register(layers -> layers.attachLayerBefore(IdentifiedLayer.CHAT, id("hud"), CPvPToolz::drawHud));
+net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents => net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents
+net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext => net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext
+net.fabricmc.fabric.api.client.rendering.v1.world.WorldExtractionContext => net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext
+WorldExtractionContext => WorldRenderContext
+WorldRenderEvents.END_EXTRACTION => WorldRenderEvents.AFTER_SETUP
+
+# World drawing: straight into buffers instead of a queue
+net.minecraft.client.renderer.rendertype.RenderTypes => net.minecraft.client.renderer.RenderType
+net.minecraft.client.renderer.rendertype.RenderType => net.minecraft.client.renderer.RenderType
+net.minecraft.client.renderer.RenderPipelines => net.minecraft.client.renderer.RenderType
+RenderPipelines.GUI_TEXTURED => RenderType::guiTextured
+net.minecraft.client.renderer.SubmitNodeCollector => dev.cpvptoolz.util.GeometryDrawer
+SubmitNodeCollector => GeometryDrawer
+context.worldState().cameraRenderState.pos => context.camera().getPosition()
+context.commandQueue().submitCustomGeometry(poseStack, ANCHOR_OUTLINE, => OutlinePass.drawer(anchor.charged() ? charged : empty).submitCustomGeometry(poseStack, ANCHOR_OUTLINE,
+context.commandQueue() => new GeometryDrawer(context.consumers())
+context.matrices() => new PoseStack()
+import dev.cpvptoolz.util.Boxes; => import dev.cpvptoolz.util.Boxes; import dev.cpvptoolz.util.GeometryDrawer; import com.mojang.blaze3d.vertex.PoseStack;
+# The line width belongs to the render type, not to each corner
+submitCustomGeometry(poseStack, RenderTypes.lines(), => submitCustomGeometry(poseStack, GeometryDrawer.lines(width),
+submitCustomGeometry(new PoseStack(), RenderTypes.lines(), => submitCustomGeometry(new PoseStack(), GeometryDrawer.lines(3.0F),
+.setLineWidth(width) => -
+RenderTypes.debugQuads() => GeometryDrawer.fill()
+RenderTypes => RenderType
+
+# Arrow looks travel on the render state through a mixin
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey; => -
+private static final RenderStateDataKey<Look> LOOK = RenderStateDataKey.create(() -> CPvPToolz.MOD_ID + ":arrow_look"); => -
+state.getData(LOOK) => ((ArrowLook) state).cpvptoolz$look()
+state.setData(LOOK, isEnabled() ? look(arrow) : null) => ((ArrowLook) state).cpvptoolz$setLook(isEnabled() ? look(arrow) : null)
+
+# Hooks
+animateCrossbowCharge(Lnet/minecraft/client/model/geom/ModelPart;Lnet/minecraft/client/model/geom/ModelPart;FFZ)V => animateCrossbowCharge(Lnet/minecraft/client/model/geom/ModelPart;Lnet/minecraft/client/model/geom/ModelPart;FIZ)V
+float duration, float ticks, boolean rightHanded => float duration, int ticks, boolean rightHanded
+net.minecraft.world.entity.ItemOwner => net.minecraft.world.entity.LivingEntity
+ItemOwner owner => LivingEntity owner
+owner.asLivingEntity() => owner
+
+# GUI: a 3D pose, and no mouse cursor shapes
+graphics.pose().pushMatrix() => graphics.pose().pushPose()
+graphics.pose().popMatrix() => graphics.pose().popPose()
+graphics.pose().translate(bounds.x(), bounds.y()); => graphics.pose().translate(bounds.x(), bounds.y(), 0.0F);
+CENTER_Y - Math.abs(kick) * 3.0F); => CENTER_Y - Math.abs(kick) * 3.0F, 0.0F);
+graphics.pose().rotate(kick * 0.18F); => graphics.pose().mulPose(com.mojang.math.Axis.ZP.rotation(kick * 0.18F));
+graphics.pose().scale(2.0F, 2.0F); => graphics.pose().scale(2.0F, 2.0F, 1.0F);
+graphics.pose().scale(scale.percent(), scale.percent()); => graphics.pose().scale(scale.percent(), scale.percent(), 1.0F);
+import com.mojang.blaze3d.platform.cursor.CursorTypes; => -
+graphics.requestCursor(CursorTypes.POINTING_HAND); => -
+
+# Item icons stick out towards the viewer, so the number on top has to come further forward
+graphics.drawString(client.font, count, x + 17 - client.font.width(count), y + 9, supply.low() ? 0xFFFF5555 : 0xFFFFFFFF, true); => graphics.pose().translate(0.0F, 0.0F, 200.0F); graphics.drawString(client.font, count, x + 17 - client.font.width(count), y + 9, supply.low() ? 0xFFFF5555 : 0xFFFFFFFF, true); graphics.pose().translate(0.0F, 0.0F, -200.0F);
+
+# Input: loose numbers instead of event objects
+net.minecraft.client.input.KeyEvent => dev.cpvptoolz.gui.KeyEvent
+net.minecraft.client.input.MouseButtonEvent => dev.cpvptoolz.gui.MouseButtonEvent
+public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) { => public boolean mouseClicked(double clickX, double clickY, int button) { MouseButtonEvent event = new MouseButtonEvent(clickX, clickY, button);
+public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) { => public boolean mouseDragged(double clickX, double clickY, int button, double deltaX, double deltaY) { MouseButtonEvent event = new MouseButtonEvent(clickX, clickY, button);
+public boolean mouseReleased(MouseButtonEvent event) { => public boolean mouseReleased(double clickX, double clickY, int button) { MouseButtonEvent event = new MouseButtonEvent(clickX, clickY, button);
+public boolean keyPressed(KeyEvent event) { => public boolean keyPressed(int key, int scancode, int modifiers) { KeyEvent event = new KeyEvent(key, scancode, modifiers);
+super.mouseClicked(event, doubleClick) => super.mouseClicked(event.x(), event.y(), event.button())
+super.mouseDragged(event, deltaX, deltaY) => super.mouseDragged(event.x(), event.y(), event.button(), deltaX, deltaY)
+super.mouseReleased(event) => super.mouseReleased(event.x(), event.y(), event.button())
+super.keyPressed(event) => super.keyPressed(event.key(), event.scancode(), event.modifiers())
+menuKey().matches(event) => menuKey().matches(event.key(), event.scancode())
+InputConstants.getKey(event) => InputConstants.getKey(event.key(), event.scancode())
+
+# Lists: every row has the same height, and rows are told where they are each frame
+addEntry(new Heading(category), HEADING_HEIGHT); => addEntry(new Heading(category));
+abstract static class Row extends ObjectSelectionList.Entry<Row> { => abstract static class Row extends OldLists.SelectableRow<Row> {
+abstract static class Row extends ContainerObjectSelectionList.Entry<Row> { => abstract static class Row extends OldLists.WidgetRow<Row> {
+extends ContainerObjectSelectionList<SettingsList.Row> => extends OldLists.TitledList<SettingsList.Row>
+return getX() + 3; => return getX() + 6;
+Component.literal(EnumSetting.display(value)), setting.get()) => Component.literal(EnumSetting.display(value))).withInitialValue(setting.get())
+HANDLE_WIDTH => 8
+
+# In-game tests
+minecraft:advance_time => doDaylightCycle
+.setSelectedSlot(slot) => .selected = slot
+profile.id() => profile.getId()
+Packet<?> packet, ChannelFutureListener listener, boolean flush => Packet<?> packet, net.minecraft.network.PacketSendListener listener, boolean flush
+import io.netty.channel.ChannelFutureListener; => -
+run("playsound minecraft:item.shield.break player @a 0.5 -60 2.9"); => world.getServer().runOnServer(server -> server.overworld().broadcastEntityEvent(server.getPlayerList().getPlayer(rivalId), (byte) 30)); context.waitTicks(2);

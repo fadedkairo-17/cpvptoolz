@@ -5,6 +5,7 @@ import java.util.List;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState;
 import net.minecraft.world.level.block.state.BlockState;
@@ -15,8 +16,13 @@ record AnchorBlastState(List<Cube> cubes, int x0, int y0, int x1, int y1, int ce
 	record Cube(BlockState block, Vector3f position, Quaternionf rotation, float scale, int overlay) {
 	}
 
-	static AnchorBlastState of(List<Cube> cubes, int x0, int y0, int x1, int y1, int centerY, ScreenRectangle scissor) {
-		return new AnchorBlastState(cubes, x0, y0, x1, y1, centerY, scissor, PictureInPictureRenderState.getBounds(x0, y0, x1, y1, scissor));
+	/** Draws on a canvas that starts at the top of the screen, reaching {@code halfWidth} to either side of the center. */
+	static void draw(GuiGraphics graphics, List<Cube> cubes, int centerX, int halfWidth, int height, int centerY) {
+		int left = centerX - halfWidth;
+		int right = centerX + halfWidth;
+		ScreenRectangle scissor = graphics.scissorStack.peek();
+		ScreenRectangle bounds = PictureInPictureRenderState.getBounds(left, 0, right, height, scissor);
+		graphics.guiRenderState.submitPicturesInPictureState(new AnchorBlastState(cubes, left, 0, right, height, centerY, scissor, bounds));
 	}
 
 	@Override

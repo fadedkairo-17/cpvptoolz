@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import dev.cpvptoolz.gui.Icons;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -54,7 +56,7 @@ public final class CooldownTimer extends HudModule {
 	}
 
 	private List<Row> shown(boolean preview) {
-		return preview && rows.isEmpty() ? List.of(new Row(new ItemStack(Items.ENDER_PEARL), 14)) : rows;
+		return preview && rows.isEmpty() ? List.of(new Row(Icons.of(Items.ENDER_PEARL), 14)) : rows;
 	}
 
 	@Override

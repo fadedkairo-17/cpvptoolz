@@ -138,9 +138,7 @@ final class AnchorBlast {
 		}
 
 		if (!cubes.isEmpty()) {
-			int halfWidth = Math.min(160, centerX);
-			graphics.guiRenderState.submitPicturesInPictureState(AnchorBlastState.of(cubes, centerX - halfWidth, 0,
-					centerX + halfWidth, CANVAS_HEIGHT, CENTER_Y, graphics.scissorStack.peek()));
+			AnchorBlastState.draw(graphics, cubes, centerX, Math.min(160, centerX), CANVAS_HEIGHT, CENTER_Y);
 		}
 
 		if (time >= BOOM) {

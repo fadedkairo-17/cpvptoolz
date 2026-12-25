@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import dev.cpvptoolz.module.Modules;
 import dev.cpvptoolz.module.combat.ClearView;
+import dev.cpvptoolz.module.combat.Shields;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -30,7 +31,7 @@ abstract class ClientPacketListenerMixin {
 			method = "handleSoundEvent",
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V", shift = At.Shift.AFTER))
 	private void cpvptoolz$onSound(ClientboundSoundPacket packet, CallbackInfo ci) {
-		Modules.SHIELD_STATUSES.onSound(packet);
+		Shields.onSound(packet);
 	}
 
 	/** The only emitter started from an entity event is the totem pop. */

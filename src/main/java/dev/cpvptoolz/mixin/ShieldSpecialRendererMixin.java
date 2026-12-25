@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import dev.cpvptoolz.module.combat.ShieldPainter;
 import dev.cpvptoolz.module.combat.ShieldStatuses;
 
 import net.minecraft.client.model.object.equipment.ShieldModel;
@@ -29,13 +30,11 @@ abstract class ShieldSpecialRendererMixin {
 
 	@Inject(
 			method = "submit(Lnet/minecraft/core/component/DataComponentMap;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;IIZI)V",
-			at = @At("HEAD"),
-			cancellable = true)
-	private void cpvptoolz$submitTinted(DataComponentMap components, ItemDisplayContext context, PoseStack poseStack,
+			at = @At("TAIL"))
+	private void cpvptoolz$submitOverlay(DataComponentMap components, ItemDisplayContext context, PoseStack poseStack,
 			SubmitNodeCollector collector, int light, int overlay, boolean foil, int outline, CallbackInfo ci) {
 		if (components instanceof ShieldStatuses.Tinted tinted) {
-			ShieldStatuses.submit(tinted, materials, model, poseStack, collector, light, overlay, foil, outline);
-			ci.cancel();
+			ShieldPainter.submit(tinted.argb(), materials, model, poseStack, collector, light, overlay);
 		}
 	}
 }

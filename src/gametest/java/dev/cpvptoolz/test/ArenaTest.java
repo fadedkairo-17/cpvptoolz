@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.terraformersmc.modmenu.api.ModMenuApi;
 
 import dev.cpvptoolz.CPvPToolz;
@@ -55,6 +56,9 @@ public final class ArenaTest implements FabricClientGameTest {
 		context.setScreen(() -> new ModuleScreen(null));
 		context.waitTicks(20);
 		shot("menu_from_title");
+		context.setScreen(() -> new HudEditScreen(null));
+		context.waitTicks(5);
+		shot("hud_editor_from_title");
 		context.setScreen(() -> new com.terraformersmc.modmenu.gui.ModsScreen(null));
 		context.waitTicks(20);
 		shot("mod_list");
@@ -251,8 +255,12 @@ public final class ArenaTest implements FabricClientGameTest {
 		raiseShield(rivalId);
 		context.waitTicks(4);
 		checkStunned(rivalId, false, "blocking again should end the stun early");
+		run("item replace entity Rival weapon.offhand with shield[base_color=\"blue\",banner_patterns=[{pattern:\"minecraft:creeper\",color:\"white\"}],enchantment_glint_override=true]");
+		world.getServer().runOnServer(server -> server.getPlayerList().getPlayer(rivalId).doTick());
+		context.waitTicks(5);
+		shot("shield_banner");
 
-		// Your own shield, with a black banner base that would swallow a plain tint.
+		// Your own shield, with a banner design that has to stay visible under the colour.
 		world.getServer().runOnServer(server -> {
 			ItemStack shield = new ItemStack(Items.SHIELD);
 			shield.set(DataComponents.BASE_COLOR, DyeColor.BLACK);
@@ -333,14 +341,19 @@ public final class ArenaTest implements FabricClientGameTest {
 		context.runOnClient(client -> check(!Modules.SHIELD_STATUSES.isEnabled(), "clicking the checkbox should turn the module off"));
 		click(176, 119);
 		context.runOnClient(client -> check(Modules.SHIELD_STATUSES.isEnabled(), "clicking it again should turn it back on"));
+		click(60, 119, InputConstants.MOUSE_BUTTON_RIGHT);
+		context.runOnClient(client -> check(!Modules.SHIELD_STATUSES.isEnabled(), "a right click on the name should turn the module off"));
+		click(60, 119, InputConstants.MOUSE_BUTTON_RIGHT);
 		click(60, 119);
+		context.runOnClient(client -> check(Modules.SHIELD_STATUSES.isEnabled(), "a left click on the name should only open its settings"));
 		shot("menu_shields");
 
-		String before = shieldSetting("readyOpacity");
-		click(260, 130);
-		check(!shieldSetting("readyOpacity").equals(before), "clicking the slider should change the opacity");
+		click(216, 130);
+		check(shieldSetting("readyOverlay").equals("0"), "the opacity slider should go down to 0%");
+		click(408, 130);
+		check(shieldSetting("readyOverlay").equals("100"), "the opacity slider should go up to 100%");
 		click(213, 224);
-		check(shieldSetting("readyOpacity").equals(before), "Reset Module should put the opacity back");
+		check(shieldSetting("readyOverlay").equals("40"), "Reset Module should put the opacity back");
 
 		// Clicking the anchor sets it off; follow the blast for a few frames.
 		click(213, 26);
@@ -426,9 +439,13 @@ public final class ArenaTest implements FabricClientGameTest {
 	}
 
 	private void click(double x, double y) {
+		click(x, y, InputConstants.MOUSE_BUTTON_LEFT);
+	}
+
+	private void click(double x, double y, int button) {
 		// The window runs at GUI scale 2.
 		context.getInput().setCursorPos(x * 2, y * 2);
-		context.getInput().pressMouse(0);
+		context.getInput().pressMouse(button);
 		context.waitTicks(2);
 	}
 

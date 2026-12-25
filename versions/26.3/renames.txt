@@ -1,0 +1,5 @@
+InputConstants.Type.KEYSYM => InputConstants.Type.KEYBOARD
+poseStack.mulPose(cube.rotation()) => poseStack.rotate(cube.rotation())
+
+# Models no longer carry a block-breaking overlay
+light, overlay, argb, sprites.get(WHITE), 0, null); => light, overlay, argb, sprites.get(WHITE), 0);
