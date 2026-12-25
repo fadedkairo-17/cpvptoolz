@@ -1,0 +1,19 @@
+{
+	"required": true,
+	"package": "dev.cpvptoolz.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"ArrowRendererMixin",
+		"ClientPacketListenerMixin",
+		"EndCrystalModelMixin",
+		"EndCrystalRendererMixin",
+		"HumanoidModelMixin",
+		"ItemInHandRendererMixin",
+		"ScreenEffectRendererMixin",
+		"ShieldSpecialRendererMixin",
+		"SpecialModelWrapperMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -1,0 +1,82 @@
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+version = "${project.mod_version}+mc${project.minecraft_version}"
+group = project.maven_group
+
+base { archivesName = project.archives_base_name }
+
+repositories {
+	maven {
+		name = 'Terraformers'
+		url = 'https://maven.terraformersmc.com/releases/'
+		content { includeGroup 'com.terraformersmc' }
+	}
+}
+
+loom {
+	accessWidenerPath = file('src/main/resources/cpvptoolz.accesswidener')
+}
+
+fabricApi {
+	// In-game checks: ./gradlew runClientGameTest
+	configureTests {
+		createSourceSet = true
+		modId = 'cpvptoolz-test'
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+	modLocalRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"
+	modGametestCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+
+	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	productionRuntimeMods fabricApi.module('fabric-client-gametest-api-v1', project.fabric_api_version)
+	productionRuntimeMods "com.terraformersmc:modmenu:${project.modmenu_version}"
+}
+
+// The same in-game checks, but against the finished jar in a normal game: ./gradlew runReleaseGameTest
+tasks.register('gametestJar', Jar) {
+	from sourceSets.gametest.output
+	archiveClassifier = 'gametest-dev'
+	destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+
+tasks.register('remapGametestJar', net.fabricmc.loom.task.RemapJarTask) {
+	inputFile = tasks.named('gametestJar').flatMap { it.archiveFile }
+	classpath.from sourceSets.gametest.compileClasspath
+	archiveClassifier = 'gametest'
+	destinationDirectory = layout.buildDirectory.dir('devlibs')
+	addNestedDependencies = false
+}
+
+tasks.register('runReleaseGameTest', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+	mods.from tasks.named('remapGametestJar')
+	jvmArgs.add '-Dfabric.client.gametest'
+	runDir = layout.buildDirectory.dir('run/releaseGameTest')
+	useXVFB = false
+}
+
+processResources {
+	inputs.property 'version', project.version
+	filesMatching('fabric.mod.json') { expand 'version': project.version }
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}

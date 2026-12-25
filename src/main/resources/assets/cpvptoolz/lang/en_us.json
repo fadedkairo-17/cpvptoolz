@@ -1,0 +1,16 @@
+{
+	"key.category.cpvptoolz.main": "CPvPToolz",
+	"key.cpvptoolz.menu": "Open CPvPToolz menu",
+	"key.cpvptoolz.toggle.one_handed_crossbow": "Toggle One-Handed Crossbow",
+	"key.cpvptoolz.toggle.arrow_hitboxes": "Toggle Arrow Hitboxes",
+	"key.cpvptoolz.toggle.shield_statuses": "Toggle Shield Statuses",
+	"key.cpvptoolz.toggle.clear_view": "Toggle Clear View",
+	"key.cpvptoolz.toggle.glow": "Toggle Crystal & Anchor Glow",
+	"key.cpvptoolz.toggle.steady_crystals": "Toggle Steady Crystals",
+	"key.cpvptoolz.toggle.crystal_spot": "Toggle Crystal Spot",
+	"key.cpvptoolz.toggle.totem_alert": "Toggle Totem Alert",
+	"key.cpvptoolz.toggle.pop_counter": "Toggle Pop Counter",
+	"key.cpvptoolz.toggle.supply_hud": "Toggle Supply HUD",
+	"key.cpvptoolz.toggle.cooldown_timer": "Toggle Cooldown Timer",
+	"key.cpvptoolz.toggle.armor_alert": "Toggle Armor Alert"
+}

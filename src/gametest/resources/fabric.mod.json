@@ -1,0 +1,11 @@
+{
+	"schemaVersion": 1,
+	"id": "cpvptoolz-test",
+	"version": "1.0.0",
+	"name": "CPvPToolz tests",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": ["dev.cpvptoolz.test.ArenaTest"]
+	},
+	"mixins": ["cpvptoolz-test.mixins.json"]
+}

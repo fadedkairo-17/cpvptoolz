@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "cpvptoolz",
+	"version": "${version}",
+	"name": "CPvPToolz",
+	"description": "Crystal PvP quality-of-life modules: one-handed crossbow, crystal and anchor glow, colored arrow hitboxes and more. Client-side visuals only.",
+	"authors": [],
+	"license": "All-Rights-Reserved",
+	"icon": "assets/cpvptoolz/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.cpvptoolz.CPvPToolz"],
+		"modmenu": ["dev.cpvptoolz.ModMenuIntegration"]
+	},
+	"mixins": ["cpvptoolz.mixins.json"],
+	"accessWidener": "cpvptoolz.accesswidener",
+	"depends": {
+		"fabricloader": ">=0.17.0",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
+	}
+}
